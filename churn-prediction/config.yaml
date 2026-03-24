@@ -1,0 +1,48 @@
+data:
+  raw_path: data/raw/churn_data.csv
+  processed_path: data/processed/churn_processed.csv
+  test_size: 0.15
+  val_size: 0.15
+  random_state: 42
+
+preprocessing:
+  target_column: churn
+  drop_columns:
+    - customer_id
+  numerical_columns:
+    - tenure
+    - monthly_charges
+    - total_charges
+    - num_products
+    - num_support_calls
+  categorical_columns:
+    - gender
+    - contract_type
+    - payment_method
+    - internet_service
+  tenure_bins: [0, 12, 24, 48, 72]
+  tenure_labels: ["0-12mo", "12-24mo", "24-48mo", "48-72mo"]
+  missing_strategy:
+    numerical: median
+    categorical: mode
+
+model:
+  random_state: 42
+  cv_folds: 5
+  scoring_metric: roc_auc
+  n_iter: 20
+  output_dir: models
+
+evaluation:
+  threshold_strategy: f1   # options: f1 | recall | precision
+  output_dir: reports
+
+azure_ml:
+  workspace_name: churn-workspace
+  resource_group: churn-rg
+  subscription_id: ""
+  experiment_name: churn-prediction
+  compute_target: cpu-cluster
+  model_name: churn-classifier
+  pipeline_name: churn-prediction-pipeline
+  min_auc_to_register: 0.75
